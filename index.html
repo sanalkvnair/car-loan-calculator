@@ -386,9 +386,9 @@
     </div>
 
     <div class="field">
-      <span class="field-label">Price excl. VAT</span>
+      <span class="field-label">Price excl. VAT <span style="font-family:var(--mono);font-size:10px;color:var(--muted);font-weight:400;">(info only)</span></span>
       <div class="field-right">
-        <input type="number" id="excl-price" class="wide" value="721840" min="1" onchange="syncFromExcl()">
+        <input type="number" id="excl-price" class="wide" value="721840" min="1" readonly tabindex="-1" style="opacity:0.5;cursor:default;border-style:dashed;">
         <span class="field-unit">kr</span>
       </div>
     </div>
@@ -411,8 +411,11 @@
     </div>
 
     <div class="field">
-      <span class="field-label">Loan Amount</span>
-      <div class="loan-display" id="loan-display">721 840 kr</div>
+      <div>
+        <div class="field-label">Loan Amount (Total)</div>
+        <div style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:2px;" id="loan-formula">Total (incl. VAT) − Down Payment</div>
+      </div>
+      <div class="loan-display" id="loan-display">902 300 kr</div>
     </div>
 
     <div class="slider-row">
@@ -520,21 +523,17 @@
   // Sync total <-> excl price (VAT 25%)
   function syncFromTotal() {
     const total = parseFloat(document.getElementById('total-price').value) || 0;
-    document.getElementById('excl-price').value = Math.round(total / 1.25);
+    // Update excl. VAT display — for information only, NOT used in any calculation
+    syncExclDisplay(total);
     document.getElementById('display-total').textContent = fmtNum(total) + ' kr';
     document.getElementById('display-excl').textContent = fmtNum(total / 1.25) + ' kr excl. VAT (25%)';
     updateDownSliderMax();
     calculate();
   }
 
-  function syncFromExcl() {
-    const excl = parseFloat(document.getElementById('excl-price').value) || 0;
-    const total = Math.round(excl * 1.25);
-    document.getElementById('total-price').value = total;
-    document.getElementById('display-total').textContent = fmtNum(total) + ' kr';
-    document.getElementById('display-excl').textContent = fmtNum(excl) + ' kr excl. VAT (25%)';
-    updateDownSliderMax();
-    calculate();
+  // excl-price is display-only — never used in any calculation
+  function syncExclDisplay(total) {
+    document.getElementById('excl-price').value = Math.round(total / 1.25);
   }
 
   function getTotal() {
@@ -549,7 +548,7 @@
   }
 
   function updateDownPctBadge() {
-    const total = getTotal();
+    const total = getTotal(); // always incl. VAT
     const down = parseFloat(document.getElementById('down-payment').value) || 0;
     const pct = total > 0 ? (down / total) * 100 : 0;
     document.getElementById('down-pct-badge').textContent = pct.toFixed(1) + '%';
@@ -600,9 +599,9 @@
 
   function updateLoanDisplay() {
     const total = getTotal();
-    const down = parseFloat(document.getElementById('down-payment').value) || 0;
-    const loan = Math.max(0, total - down);
-    document.getElementById('loan-display').textContent = fmtNum(loan) + ' kr';
+    const totalExclVat = Math.round(total / 1.25);
+    document.getElementById('loan-display').textContent = fmtNum(total) + ' kr';
+    document.getElementById('loan-formula').textContent = fmtNum(totalExclVat) + ' kr excl. VAT';
   }
 
   // Core calculation: annuity formula
@@ -711,6 +710,7 @@
 
   // Initial calculation on load
   window.onload = () => {
+    syncExclDisplay(getTotal());
     updateLoanDisplay();
     updateDownPctBadge();
     calculate();
