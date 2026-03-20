@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Car Loan Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e0e10;
+    --surface: #17171a;
+    --card: #1e1e23;
+    --border: #2e2e38;
+    --accent: #c8f065;
+    --accent2: #5cf0c4;
+    --text: #f0f0f2;
+    --muted: #7a7a8c;
+    --danger: #ff6b6b;
+    --mono: 'DM Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 40px 16px 80px;
+  }
+
+  .page {
+    width: 100%;
+    max-width: 540px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+
+  .header-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .total-price {
+    font-size: 52px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -2px;
+    background: linear-gradient(135deg, var(--text) 40%, var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .total-sub {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* Result banner */
+  .result-banner {
+    background: var(--accent);
+    border-radius: 16px;
+    padding: 24px 28px;
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.15s ease;
+  }
+
+  .result-banner::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.12);
+  }
+
+  .result-label {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    color: #1a1a1a;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .result-value {
+    font-size: 38px;
+    font-weight: 800;
+    color: #0e0e10;
+    letter-spacing: -1.5px;
+    font-family: var(--sans);
+  }
+
+  .result-badge {
+    background: rgba(0,0,0,0.12);
+    border-radius: 8px;
+    padding: 8px 14px;
+    text-align: center;
+  }
+
+  .result-badge-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: rgba(0,0,0,0.5);
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .result-badge-value {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0e0e10;
+    font-family: var(--sans);
+  }
+
+  /* Card */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+
+  .card-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--accent2);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Field row */
+  .field {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(46,46,56,0.5);
+  }
+
+  .field:last-child { border-bottom: none; }
+
+  .field-label {
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .field-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .field-unit {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* Inputs */
+  input[type="number"] {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 500;
+    padding: 7px 12px;
+    width: 130px;
+    text-align: right;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -moz-appearance: textfield;
+  }
+
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  input[type="number"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(200,240,101,0.12);
+  }
+
+  input[type="number"].wide { width: 160px; }
+  input[type="number"].narrow { width: 90px; }
+
+  /* Slider */
+  .slider-row {
+    padding: 4px 0 14px;
+    border-bottom: 1px solid rgba(46,46,56,0.5);
+  }
+
+  .slider-row:last-child { border-bottom: none; }
+
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px rgba(200,240,101,0.2);
+    transition: box-shadow 0.2s;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    box-shadow: 0 0 0 6px rgba(200,240,101,0.25);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 20px; height: 20px;
+    border: none;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  /* Summary */
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 0;
+    border-bottom: 1px solid rgba(46,46,56,0.5);
+  }
+
+  .summary-row:last-child { border-bottom: none; }
+
+  .summary-label {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .summary-value {
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  /* Calc button */
+  .btn-calc {
+    width: 100%;
+    padding: 16px;
+    background: var(--accent);
+    border: none;
+    border-radius: 12px;
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 700;
+    color: #0e0e10;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    margin-top: 8px;
+    transition: transform 0.1s, box-shadow 0.2s;
+  }
+
+  .btn-calc:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(200,240,101,0.25);
+  }
+
+  .btn-calc:active { transform: translateY(0); }
+
+  /* Loan amount display */
+  .loan-display {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--accent2);
+    min-width: 130px;
+    text-align: right;
+  }
+
+  .info-note {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 12px;
+    line-height: 1.6;
+  }
+
+  .down-pct-badge {
+    background: rgba(200,240,101,0.12);
+    border: 1px solid rgba(200,240,101,0.3);
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+    min-width: 48px;
+    text-align: center;
+    transition: background 0.2s;
+  }
+
+  .pulse {
+    animation: pulse 0.4s ease;
+  }
+
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+    100% { transform: scale(1); }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="header-label">Car Loan Calculator</div>
+    <div class="total-price" id="display-total">902 300 kr</div>
+    <div class="total-sub">
+      <span id="display-excl">721 840 kr excl. VAT (25%)</span>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div class="result-banner" id="result-banner">
+    <div>
+      <div class="result-label">Monthly Cost</div>
+      <div class="result-value" id="monthly-result">14 073 kr</div>
+    </div>
+    <div class="result-badge">
+      <span class="result-badge-label">Effective rate</span>
+      <span class="result-badge-value" id="eff-rate-display">6.75%</span>
+    </div>
+  </div>
+
+  <!-- Car price input -->
+  <div class="card">
+    <div class="card-title">Vehicle Price</div>
+
+    <div class="field">
+      <span class="field-label">Total price (incl. VAT 25%)</span>
+      <div class="field-right">
+        <input type="number" id="total-price" class="wide" value="902300" min="1" onchange="syncFromTotal()">
+        <span class="field-unit">kr</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="field-label">Price excl. VAT</span>
+      <div class="field-right">
+        <input type="number" id="excl-price" class="wide" value="721840" min="1" onchange="syncFromExcl()">
+        <span class="field-unit">kr</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loan Parameters -->
+  <div class="card">
+    <div class="card-title">Loan Parameters</div>
+
+    <div class="slider-row">
+      <div class="slider-header">
+        <span class="field-label">Down Payment</span>
+        <div class="field-right">
+          <span class="down-pct-badge" id="down-pct-badge">20%</span>
+          <input type="number" id="down-payment" class="wide" value="180460" min="0" oninput="syncDownSlider()">
+          <span class="field-unit">kr</span>
+        </div>
+      </div>
+      <input type="range" id="down-slider" min="0" max="100" value="20" oninput="syncDownInput()">
+    </div>
+
+    <div class="field">
+      <span class="field-label">Loan Amount</span>
+      <div class="loan-display" id="loan-display">721 840 kr</div>
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-header">
+        <span class="field-label">Repayment Period</span>
+        <div class="field-right">
+          <input type="number" id="months" class="narrow" value="60" min="6" max="96" oninput="syncMonthsSlider()">
+          <span class="field-unit">months</span>
+        </div>
+      </div>
+      <input type="range" id="months-slider" min="6" max="96" value="60" oninput="syncMonthsInput()">
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-header">
+        <span class="field-label">Residual Value</span>
+        <div class="field-right">
+          <input type="number" id="residual" class="narrow" value="0" min="0" max="60" oninput="syncResidualSlider()">
+          <span class="field-unit">%</span>
+        </div>
+      </div>
+      <input type="range" id="residual-slider" min="0" max="60" value="0" oninput="syncResidualInput()">
+    </div>
+  </div>
+
+  <!-- Interest & Fees -->
+  <div class="card">
+    <div class="card-title">Interest & Fees</div>
+
+    <div class="field">
+      <span class="field-label">Interest Rate (Nominal)</span>
+      <div class="field-right">
+        <input type="number" id="interest-rate" class="narrow" value="6.35" min="0" max="30" step="0.05">
+        <span class="field-unit">%</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="field-label">Setup Fee (one-time)</span>
+      <div class="field-right">
+        <input type="number" id="setup-fee" value="595" min="0">
+        <span class="field-unit">kr</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="field-label">Monthly Admin Fee</span>
+      <div class="field-right">
+        <input type="number" id="admin-fee" value="55" min="0">
+        <span class="field-unit">kr</span>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-calc" onclick="calculate()">Calculate Monthly Cost</button>
+
+  <!-- Summary -->
+  <div class="card" style="margin-top:16px;">
+    <div class="card-title">Summary</div>
+    <div class="summary-row">
+      <span class="summary-label">Monthly payment (principal + interest)</span>
+      <span class="summary-value" id="sum-base">—</span>
+    </div>
+    <div class="summary-row">
+      <span class="summary-label">Setup fee spread over loan</span>
+      <span class="summary-value" id="sum-setup">—</span>
+    </div>
+    <div class="summary-row">
+      <span class="summary-label">Monthly admin fee</span>
+      <span class="summary-value" id="sum-admin">—</span>
+    </div>
+    <div class="summary-row">
+      <span class="summary-label">Down payment</span>
+      <span class="summary-value" id="sum-down">—</span>
+    </div>
+    <div class="summary-row">
+      <span class="summary-label">Residual value amount</span>
+      <span class="summary-value" id="sum-residual">—</span>
+    </div>
+    <div class="summary-row">
+      <span class="summary-label">Total interest paid</span>
+      <span class="summary-value" id="sum-interest">—</span>
+    </div>
+    <div class="summary-row">
+      <span class="summary-label">Total cost of loan</span>
+      <span class="summary-value" id="sum-total-cost">—</span>
+    </div>
+  </div>
+
+  <p class="info-note">
+    Effective rate includes setup fee amortized over loan term.<br>
+    Calculation uses standard annuity (equal monthly payments).
+  </p>
+</div>
+
+<script>
+  function fmt(n) {
+    return Math.round(n).toLocaleString('sv-SE') + ' kr';
+  }
+
+  function fmtNum(n) {
+    return Math.round(n).toLocaleString('sv-SE');
+  }
+
+  // Sync total <-> excl price (VAT 25%)
+  function syncFromTotal() {
+    const total = parseFloat(document.getElementById('total-price').value) || 0;
+    document.getElementById('excl-price').value = Math.round(total / 1.25);
+    document.getElementById('display-total').textContent = fmtNum(total) + ' kr';
+    document.getElementById('display-excl').textContent = fmtNum(total / 1.25) + ' kr excl. VAT (25%)';
+    updateDownSliderMax();
+    calculate();
+  }
+
+  function syncFromExcl() {
+    const excl = parseFloat(document.getElementById('excl-price').value) || 0;
+    const total = Math.round(excl * 1.25);
+    document.getElementById('total-price').value = total;
+    document.getElementById('display-total').textContent = fmtNum(total) + ' kr';
+    document.getElementById('display-excl').textContent = fmtNum(excl) + ' kr excl. VAT (25%)';
+    updateDownSliderMax();
+    calculate();
+  }
+
+  function getTotal() {
+    return parseFloat(document.getElementById('total-price').value) || 0;
+  }
+
+  function updateDownSliderMax() {
+    const total = getTotal();
+    const downInput = parseFloat(document.getElementById('down-payment').value) || 0;
+    const pct = total > 0 ? (downInput / total) * 100 : 0;
+    document.getElementById('down-slider').value = Math.min(100, Math.round(pct));
+  }
+
+  function updateDownPctBadge() {
+    const total = getTotal();
+    const down = parseFloat(document.getElementById('down-payment').value) || 0;
+    const pct = total > 0 ? (down / total) * 100 : 0;
+    document.getElementById('down-pct-badge').textContent = pct.toFixed(1) + '%';
+  }
+
+  // Down payment sync
+  function syncDownSlider() {
+    const total = getTotal();
+    const down = parseFloat(document.getElementById('down-payment').value) || 0;
+    const pct = total > 0 ? (down / total) * 100 : 0;
+    document.getElementById('down-slider').value = Math.min(100, pct);
+    updateDownPctBadge();
+    updateLoanDisplay();
+    calculate();
+  }
+
+  function syncDownInput() {
+    const total = getTotal();
+    const pct = parseFloat(document.getElementById('down-slider').value) || 0;
+    const down = Math.round(total * pct / 100);
+    document.getElementById('down-payment').value = down;
+    updateDownPctBadge();
+    updateLoanDisplay();
+    calculate();
+  }
+
+  // Months sync
+  function syncMonthsSlider() {
+    document.getElementById('months-slider').value = document.getElementById('months').value;
+    calculate();
+  }
+
+  function syncMonthsInput() {
+    document.getElementById('months').value = document.getElementById('months-slider').value;
+    calculate();
+  }
+
+  // Residual sync
+  function syncResidualSlider() {
+    document.getElementById('residual-slider').value = document.getElementById('residual').value;
+    calculate();
+  }
+
+  function syncResidualInput() {
+    document.getElementById('residual').value = document.getElementById('residual-slider').value;
+    calculate();
+  }
+
+  function updateLoanDisplay() {
+    const total = getTotal();
+    const down = parseFloat(document.getElementById('down-payment').value) || 0;
+    const loan = Math.max(0, total - down);
+    document.getElementById('loan-display').textContent = fmtNum(loan) + ' kr';
+  }
+
+  // Core calculation: annuity formula
+  // PMT = (PV - FV/(1+r)^n) * r / (1 - (1+r)^-n)
+  // where PV = loan, FV = residual, r = monthly rate, n = months
+  function calculate() {
+    const total      = parseFloat(document.getElementById('total-price').value) || 0;
+    const down       = parseFloat(document.getElementById('down-payment').value) || 0;
+    const months     = parseFloat(document.getElementById('months').value) || 60;
+    const residualPct= parseFloat(document.getElementById('residual').value) || 0;
+    const annualRate = parseFloat(document.getElementById('interest-rate').value) || 0;
+    const setupFee   = parseFloat(document.getElementById('setup-fee').value) || 0;
+    const adminFee   = parseFloat(document.getElementById('admin-fee').value) || 0;
+
+    const loan = Math.max(0, total - down);
+    // Residual is % of total car price (incl. VAT), not of loan amount
+    const residualAmt = total * (residualPct / 100);
+    // Financed residual = residual minus any portion already covered by down payment
+    // The loan principal to repay = loan - residualAmt (balloon stays at end)
+    // Guard: residualAmt cannot exceed loan amount
+    const effectiveResidual = Math.min(residualAmt, loan);
+    const r = (annualRate / 100) / 12; // monthly rate
+
+    let basePMT;
+    if (r === 0) {
+      basePMT = (loan - effectiveResidual) / months;
+    } else {
+      // Annuity with balloon (residual)
+      const pow = Math.pow(1 + r, months);
+      basePMT = (loan - effectiveResidual / pow) * r / (1 - 1/pow);
+    }
+
+    const setupPerMonth = setupFee / months;
+    const monthly = basePMT + setupPerMonth + adminFee;
+
+    // Effective rate: IRR calculation (Newton-Raphson)
+    const totalPaid = monthly * months + effectiveResidual;
+    const totalInterest = totalPaid - loan;
+
+    // Approximate effective annual rate: include setup fee in cost
+    const effRate = approximateEffectiveRate(loan, monthly, months, effectiveResidual);
+
+    // Update UI
+    document.getElementById('monthly-result').textContent = fmtNum(Math.round(monthly)) + ' kr';
+    document.getElementById('eff-rate-display').textContent = effRate.toFixed(2) + '%';
+    document.getElementById('sum-base').textContent = fmtNum(Math.round(basePMT)) + ' kr';
+    document.getElementById('sum-setup').textContent = fmtNum(Math.round(setupPerMonth)) + ' kr/month';
+    document.getElementById('sum-admin').textContent = fmtNum(Math.round(adminFee)) + ' kr';
+    document.getElementById('sum-down').textContent = fmtNum(Math.round(down)) + ' kr';
+    document.getElementById('sum-residual').textContent = fmtNum(Math.round(effectiveResidual)) + ' kr (' + residualPct.toFixed(1) + '% of ' + fmtNum(total) + ' kr)';
+    document.getElementById('sum-interest').textContent = fmtNum(Math.round(totalInterest)) + ' kr';
+    document.getElementById('sum-total-cost').textContent = fmtNum(Math.round(totalPaid + down + setupFee)) + ' kr';
+
+    updateLoanDisplay();
+
+    // Pulse animation
+    const banner = document.getElementById('result-banner');
+    banner.classList.remove('pulse');
+    void banner.offsetWidth;
+    banner.classList.add('pulse');
+  }
+
+  // Bisection IRR solver — finds monthly rate r such that:
+  // pv = pmt * (1-(1+r)^-n)/r + fv*(1+r)^-n
+  // Falls back gracefully for edge cases (zero rate, zero loan, etc.)
+  function approximateEffectiveRate(pv, pmt, n, fv) {
+    if (pv <= 0 || n <= 0) return 0;
+
+    // NPV of cash flows given monthly rate r
+    function npv(r) {
+      if (Math.abs(r) < 1e-12) {
+        // Zero-rate limit: pv = pmt*n + fv
+        return pv - (pmt * n + fv);
+      }
+      const pow = Math.pow(1 + r, n);
+      return pv - pmt * (1 - 1/pow) / r - fv / pow;
+    }
+
+    // Bisection between lo and hi monthly rates
+    let lo = 0, hi = 1; // 0% to 100% monthly (way more than enough)
+
+    // Ensure npv(lo) and npv(hi) have opposite signs
+    const npvLo = npv(lo);
+    const npvHi = npv(hi);
+
+    // If same sign, effective rate is outside our range or indeterminate
+    if (npvLo * npvHi > 0) {
+      // Fall back: return nominal annual rate approximation
+      const simpleMonthly = (pmt * n - pv + fv) / (pv * n);
+      return Math.max(0, simpleMonthly * 12 * 100);
+    }
+
+    let r = 0;
+    for (let i = 0; i < 200; i++) {
+      r = (lo + hi) / 2;
+      const mid = npv(r);
+      if (Math.abs(mid) < 1e-6 || (hi - lo) < 1e-12) break;
+      if (mid * npvLo > 0) lo = r;
+      else hi = r;
+    }
+
+    // Convert monthly r to effective annual rate
+    const effAnnual = (Math.pow(1 + r, 12) - 1) * 100;
+    return isFinite(effAnnual) ? effAnnual : 0;
+  }
+
+  // Initial calculation on load
+  window.onload = () => {
+    updateLoanDisplay();
+    updateDownPctBadge();
+    calculate();
+  };
+</script>
+</body>
+</html>

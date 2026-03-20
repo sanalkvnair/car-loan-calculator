@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Advanced Car Loan Calculator</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f5f5f5;
+        padding: 20px;
+    }
+    .container {
+        max-width: 600px;
+        margin: auto;
+        background: #fff;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h2 { text-align: center; }
+
+    .result {
+        background: black;
+        color: white;
+        padding: 20px;
+        text-align: center;
+        font-size: 24px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+
+    label {
+        margin-top: 10px;
+        display: block;
+    }
+
+    input[type="number"], input[type="range"] {
+        width: 100%;
+    }
+
+    .row {
+        margin-bottom: 15px;
+    }
+
+    .summary {
+        margin-top: 20px;
+        font-size: 14px;
+    }
+
+    table {
+        width: 100%;
+        margin-top: 20px;
+        border-collapse: collapse;
+        font-size: 12px;
+    }
+
+    th, td {
+        border: 1px solid #ddd;
+        padding: 6px;
+        text-align: right;
+    }
+
+    th {
+        background: #eee;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Car Loan Calculator</h2>
+
+    <div class="result" id="monthlyCost">0 kr / month</div>
+
+    <div class="row">
+        <label>Total Car Price</label>
+        <input type="number" id="price" value="902300">
+    </div>
+
+    <div class="row">
+        <label>Down Payment: <span id="dpVal"></span></label>
+        <input type="range" id="downPayment" min="0" max="500000" value="180460">
+    </div>
+
+    <div class="row">
+        <label>Loan Term (months): <span id="monthsVal"></span></label>
+        <input type="range" id="months" min="12" max="96" value="60">
+    </div>
+
+    <div class="row">
+        <label>Residual Value: <span id="resVal"></span></label>
+        <input type="range" id="residual" min="0" max="500000" value="0">
+    </div>
+
+    <div class="row">
+        <label>Interest Rate (%)</label>
+        <input type="number" id="interest" value="6.35" step="0.01">
+    </div>
+
+    <div class="row">
+        <label>Setup Fee</label>
+        <input type="number" id="setupFee" value="595">
+    </div>
+
+    <div class="row">
+        <label>Monthly Fee</label>
+        <input type="number" id="monthlyFee" value="55">
+    </div>
+
+    <div class="summary" id="summary"></div>
+
+    <table id="schedule"></table>
+</div>
+
+<script>
+function calculate() {
+    let price = +document.getElementById("price").value;
+    let downPayment = +document.getElementById("downPayment").value;
+    let months = +document.getElementById("months").value;
+    let residual = +document.getElementById("residual").value;
+    let rateAnnual = +document.getElementById("interest").value;
+    let setupFee = +document.getElementById("setupFee").value;
+    let monthlyFee = +document.getElementById("monthlyFee").value;
+
+    let r = rateAnnual / 100 / 12;
+
+    let loan = price - downPayment - residual + setupFee;
+
+    let basePayment = (loan * r) / (1 - Math.pow(1 + r, -months));
+    let monthly = basePayment + monthlyFee;
+
+    document.getElementById("monthlyCost").innerHTML =
+        Math.round(monthly).toLocaleString() + " kr / month";
+
+    // APR approximation
+    let totalCost = monthly * months + downPayment;
+    let apr = ((totalCost / price - 1) / (months / 12)) * 100;
+
+    document.getElementById("summary").innerHTML = `
+        Loan Amount: ${loan.toLocaleString()} kr<br>
+        Total Paid: ${Math.round(totalCost).toLocaleString()} kr<br>
+        Approx APR: ${apr.toFixed(2)} %
+    `;
+
+    // Update slider labels
+    dpVal.innerText = downPayment.toLocaleString() + " kr";
+    monthsVal.innerText = months;
+    resVal.innerText = residual.toLocaleString() + " kr";
+
+    // Amortization table
+    let balance = loan;
+    let table = "<tr><th>Month</th><th>Interest</th><th>Principal</th><th>Balance</th></tr>";
+
+    for (let i = 1; i <= months; i++) {
+        let interestPay = balance * r;
+        let principal = basePayment - interestPay;
+        balance -= principal;
+
+        table += `<tr>
+            <td>${i}</td>
+            <td>${Math.round(interestPay)}</td>
+            <td>${Math.round(principal)}</td>
+            <td>${Math.round(balance)}</td>
+        </tr>`;
+    }
+
+    document.getElementById("schedule").innerHTML = table;
+}
+
+// Live update
+document.querySelectorAll("input").forEach(el => {
+    el.addEventListener("input", calculate);
+});
+
+calculate();
+</script>
+
+</body>
+</html>
