@@ -527,7 +527,12 @@
     syncExclDisplay(total);
     document.getElementById('display-total').textContent = fmtNum(total) + ' kr';
     document.getElementById('display-excl').textContent = fmtNum(total / 1.25) + ' kr excl. VAT (25%)';
-    updateDownSliderMax();
+    // Recompute down payment amount from current slider % against new total
+    const pct = parseFloat(document.getElementById('down-slider').value) || 0;
+    const newDown = Math.round(total * pct / 100);
+    document.getElementById('down-payment').value = newDown;
+    updateDownPctBadge();
+    updateLoanDisplay();
     calculate();
   }
 
